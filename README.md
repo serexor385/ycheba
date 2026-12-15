@@ -27,14 +27,17 @@ networks:
     ipam:
       config:
         - subnet: 10.5.0.0/16
-Задание 3
-Создайте конфигурацию docker-compose для Prometheus с именем контейнера <ваши фамилия и инициалы>-netology-prometheus. Добавьте необходимые тома с данными и конфигурацией. Обеспечьте внешний доступ к порту 9090.
+```
 
-Решение 3
+## Задание 3
 
-Добавлен сервис prometheus:
+Создайте конфигурацию docker-compose для Prometheus с именем контейнера `<ваши фамилия и инициалы>-netology-prometheus`. Добавьте необходимые тома с данными и конфигурацией. Обеспечьте внешний доступ к порту 9090.
 
-yaml
+**Решение 3**
+
+Добавлен сервис `prometheus`:
+
+```yaml
   prometheus:
     image: prom/prometheus:latest
     container_name: sakellari-sv-netology-prometheus
@@ -46,9 +49,11 @@ yaml
     networks:
       - sakellari-sv-my-netology-hw
     restart: unless-stopped
-Создан prometheus/prometheus.yml:
+```
 
-yaml
+Создан `prometheus/prometheus.yml`:
+
+```yaml
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
@@ -62,14 +67,17 @@ scrape_configs:
     honor_labels: true
     static_configs:
       - targets: ["pushgateway:9091"]
-Задание 4
-Создайте конфигурацию docker-compose для Pushgateway с именем контейнера <ваши фамилия и инициалы>-netology-pushgateway. Обеспечьте внешний доступ к порту 9091.
+```
 
-Решение 4
+## Задание 4
 
-Добавлен сервис pushgateway:
+Создайте конфигурацию docker-compose для Pushgateway с именем контейнера `<ваши фамилия и инициалы>-netology-pushgateway`. Обеспечьте внешний доступ к порту 9091.
 
-yaml
+**Решение 4**
+
+Добавлен сервис `pushgateway`:
+
+```yaml
   pushgateway:
     image: prom/pushgateway:latest
     container_name: sakellari-sv-netology-pushgateway
@@ -78,20 +86,25 @@ yaml
     networks:
       - sakellari-sv-my-netology-hw
     restart: unless-stopped
-Задание 5
-Создайте конфигурацию docker-compose для Grafana с именем контейнера <ваши фамилия и инициалы>-netology-grafana. Добавьте тома с данными и конфигурацией. Добавьте переменную окружения с путём до файла с кастомными настройками. Обеспечьте внешний доступ к порту 3000 с порта 80 докер-сервера.
+```
 
-Решение 5
+## Задание 5
 
-Создан grafana/custom.ini:
+Создайте конфигурацию docker-compose для Grafana с именем контейнера `<ваши фамилия и инициалы>-netology-grafana`. Добавьте тома с данными и конфигурацией. Добавьте переменную окружения с путём до файла с кастомными настройками. Обеспечьте внешний доступ к порту 3000 с порта 80 докер-сервера.
 
-ini
+**Решение 5**
+
+Создан `grafana/custom.ini`:
+
+```ini
 [security]
 admin_user = sakellari-sv
 admin_password = netology
-Добавлен сервис grafana:
+```
 
-yaml
+Добавлен сервис `grafana`:
+
+```yaml
   grafana:
     image: grafana/grafana:latest
     container_name: sakellari-sv-netology-grafana
@@ -107,49 +120,56 @@ yaml
     restart: unless-stopped
     depends_on:
       - prometheus
-Задание 6
+```
+
+## Задание 6
+
 Настройте поочерёдность запуска контейнеров. Настройте режимы перезапуска. Настройте использование контейнерами одной сети. Запустите сценарий в detached режиме.
 
-Решение 6
+**Решение 6**
 
-depends_on настроен: grafana зависит от prometheus, prometheus — от pushgateway.
+- `depends_on` настроен: `grafana` зависит от `prometheus`, `prometheus` — от `pushgateway`.
+- `restart: unless-stopped` для всех сервисов.
+- Все сервисы в сети `sakellari-sv-my-netology-hw`.
+- Запуск: `docker compose up -d`.
 
-restart: unless-stopped для всех сервисов.
+Скриншот `docker ps`: `zadanie6.png`.
 
-Все сервисы в сети sakellari-sv-my-netology-hw.
+## Задание 7
 
-Запуск: docker compose up -d.
+Выполните запрос в Pushgateway для помещения метрики `<ваши фамилия и инициалы>` со значением 5. Залогиньтесь в Grafana. Создайте Data Source Prometheus. Создайте график на основе метрики.
 
-Скриншот docker ps: zadanie6.png.
+**Решение 7**
 
-Задание 7
-Выполните запрос в Pushgateway для помещения метрики <ваши фамилия и инициалы> со значением 5. Залогиньтесь в Grafana. Создайте Data Source Prometheus. Создайте график на основе метрики.
-
-Решение 7
-
-bash
+```bash
 echo "sakellari_sv 5" | curl --data-binary @- http://localhost:9091/metrics/job/netology
-Data Source: http://prometheus:9090.
+```
 
-График: skrin-grafana.png.
+Data Source: `http://prometheus:9090`.
 
-Задание 8
+График: `skrin-grafana.png`.
+
+## Задание 8
+
 Остановите и удалите все контейнеры одной командой.
 
-Решение 8
+**Решение 8**
 
-bash
+```bash
 docker compose down
-Скриншот: zadanie-8-stop.png.
+```
 
-Задание 9*
+Скриншот: `zadanie-8-stop.png`.
+
+## Задание 9*
+
 Создайте конфигурацию docker-compose для Alertmanager. Обновите конфигурацию Prometheus. Обеспечьте внешний доступ к порту 9093. Приложите скриншот события из Alertmanager.
 
-Решение 9
+**Решение 9**
 
-Создан alertmanager/alertmanager.yml:
+Создан `alertmanager/alertmanager.yml`:
 
-yaml
+```yaml
 route:
   group_by: ['alertname']
   group_wait: 30s
@@ -166,11 +186,13 @@ inhibit_rules:
     target_match:
       severity: 'warning'
     equal: ['alertname', 'dev', 'instance']
-В prometheus/prometheus.yml добавлены блоки alerting и rule_files.
+```
 
-Создан prometheus/alert_rules.yml:
+В `prometheus/prometheus.yml` добавлены блоки `alerting` и `rule_files`.
 
-yaml
+Создан `prometheus/alert_rules.yml`:
+
+```yaml
 groups:
   - name: example
     rules:
@@ -182,23 +204,28 @@ groups:
         annotations:
           summary: "Instance {{ $labels.instance }} down"
           description: "{{ $labels.instance }} of job {{ $labels.job }} has been down for more than 5 minutes."
-Добавлен сервис alertmanager в docker-compose.yml.
+```
 
-Скриншот алерта: Zadanie-9.png.
+Добавлен сервис `alertmanager` в `docker-compose.yml`.
 
-Задание 10*
+Скриншот алерта: `Zadanie-9.png`.
+
+## Задание 10*
+
 Запустите свой сценарий на чистом железе без предзагруженных образов.
 
-Решение 10
+**Решение 10**
 
-bash
+```bash
 docker compose down
 docker image rm -f $(docker image ls -q)
 docker compose up -d
-Опишите выполненный вами процесс развертывания сценария:
+```
 
-Я остановил и удалил все контейнеры и локальные образы командой docker compose down и docker image rm -f $(docker image ls -q), имитируя чистую машину без предзагруженных образов. Затем запустил docker compose up -d — Docker автоматически скачал все необходимые образы (Prometheus, Pushgateway, Grafana, Alertmanager) с Docker Hub, создал сеть sakellari-sv-my-netology-hw с подсетью 10.5.0.0/16, тома для данных и запустил контейнеры в порядке, заданном depends_on. После запуска я проверил доступность каждого сервиса через браузер.
+**Опишите выполненный вами процесс развертывания сценария:**
 
-Как вы думаете, зачем может понадобиться такой способ развертывания?
+Я остановил и удалил все контейнеры и локальные образы командой `docker compose down` и `docker image rm -f $(docker image ls -q)`, имитируя чистую машину без предзагруженных образов. Затем запустил `docker compose up -d` — Docker автоматически скачал все необходимые образы (Prometheus, Pushgateway, Grafana, Alertmanager) с Docker Hub, создал сеть `sakellari-sv-my-netology-hw` с подсетью `10.5.0.0/16`, тома для данных и запустил контейнеры в порядке, заданном `depends_on`. После запуска я проверил доступность каждого сервиса через браузер.
+
+**Как вы думаете, зачем может понадобиться такой способ развертывания?**
 
 Такой способ (инфраструктура как код) позволяет воспроизводимо разворачивать весь стек на любой машине одной командой, без ручной настройки. Это удобно для CI/CD (автоматическое создание тестовых сред), для быстрого восстановления после сбоя, для передачи конфигурации коллегам (достаточно склонировать репозиторий) и для документирования инфраструктуры. Кроме того, это исключает ошибки «ручной настройки» и гарантирует одинаковое окружение на всех машинах.
