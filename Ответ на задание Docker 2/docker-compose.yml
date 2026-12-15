@@ -1,0 +1,47 @@
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: sakellari-sv-netology-prometheus
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - sakellari-sv-my-netology-hw
+    restart: unless-stopped
+
+  pushgateway:
+    image: prom/pushgateway:latest
+    container_name: sakellari-sv-netology-pushgateway
+    ports:
+      - "9091:9091"
+    networks:
+      - sakellari-sv-my-netology-hw
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: sakellari-sv-netology-grafana
+    environment:
+      - GF_PATHS_CONFIG=/etc/grafana/custom.ini
+    ports:
+      - "80:3000"
+    volumes:
+      - ./grafana:/etc/grafana
+      - grafana_data:/var/lib/grafana
+    networks:
+      - sakellari-sv-my-netology-hw
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus_data:
+  grafana_data:
+networks:
+  sakellari-sv-my-netology-hw:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.5.0.0/16
