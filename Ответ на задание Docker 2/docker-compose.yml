@@ -1,3 +1,4 @@
+
 services:
   prometheus:
     image: prom/prometheus:latest
@@ -35,6 +36,17 @@ services:
     restart: unless-stopped
     depends_on:
       - prometheus
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: sakellari-sv-netology-alertmanager
+    volumes:
+      - ./alertmanager:/etc/alertmanager
+    ports:
+      - "9093:9093"
+    networks:
+      - sakellari-sv-my-netology-hw
+    restart: unless-stopped
 
 volumes:
   prometheus_data:
